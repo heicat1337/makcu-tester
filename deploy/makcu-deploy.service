@@ -1,0 +1,31 @@
+[Unit]
+Description=Test and publish the latest makcu-tester main commit
+Wants=network-online.target
+After=network-online.target nginx.service
+
+[Service]
+Type=oneshot
+User=makcu-deploy
+Group=makcu-deploy
+ExecStart=/usr/bin/python3 -u /usr/local/libexec/makcu-deploy.py
+CacheDirectory=makcu-deploy
+CacheDirectoryMode=0700
+Environment=HOME=/var/cache/makcu-deploy
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=CI=true GIT_TERMINAL_PROMPT=0 GENERATE_SOURCEMAP=false
+TimeoutStartSec=12min
+MemoryMax=2G
+CPUQuota=150%
+Nice=10
+UMask=0022
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/www/makcu.dma.sale/releases

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check GitHub main for updates to makcu.dma.sale
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=60s
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

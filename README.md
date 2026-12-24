@@ -22,7 +22,7 @@ This web application serves as a diagnostic and configuration tool for MAKCU dev
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/makcu-tester.git
+git clone https://github.com/heicat1337/makcu-tester.git
 cd makcu-tester
 ```
 
@@ -66,7 +66,22 @@ To create a production build:
 npm run build
 ```
 
-The live site uses the static files under `/var/www/makcu.dma.sale`. Its [Nginx configuration](deploy/makcu.dma.sale.conf) serves both direct HTTPS and Cloudflare requests. Certbot uses `/var/www/makcu-acme` for certificate renewal. The local preview on port 3173 runs independently.
+## Automatic deployment
+
+Push to `main` to update [makcu.dma.sale](https://makcu.dma.sale/). Compare the [live revision](https://makcu.dma.sale/revision.txt) with `git rev-parse origin/main` after fetching. The preview on port 3173 runs independently.
+
+The server's [systemd timer](deploy/makcu-deploy.timer) checks the public GitHub repository 60 seconds after each run finishes. The [service](deploy/makcu-deploy.service) runs as `makcu-deploy` without GitHub credentials. For a new commit, the [deployment script](deploy/makcu-deploy.py) checks out a clean copy, installs locked dependencies, runs tests and builds the app. If another push arrives during the build, the next run picks up the latest commit.
+
+[Nginx](deploy/makcu.dma.sale.conf) serves `/var/www/makcu.dma.sale/releases/current`. A successful build replaces the symlink atomically. Failed HTTPS checks restore the previous release. A failed commit can retry after ten minutes, and a new commit bypasses that delay. To revert a published change, push a revert commit to `main`.
+
+Check the schedule and recent deployment logs on the server with
+
+```bash
+systemctl list-timers makcu-deploy.timer
+journalctl -u makcu-deploy.service -n 80 --no-pager
+```
+
+Only website files are published. Changes to the deployment script in `/usr/local/libexec`, the systemd units in `/etc/systemd/system` or the Nginx site configuration require a separate administrator update.
 
 ## 🤝 Contributing
 
