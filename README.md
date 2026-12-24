@@ -4,7 +4,7 @@ A modern web application designed to test and configure MAKCU devices, a custom 
 
 ## 🌐 Live Demo
 
-Visit the application at: [https://makcu-tester.vercel.app/](https://makcu-tester.vercel.app/)
+Open [MAKCU Tester](https://makcu.dma.sale/).
 
 ## 🎯 Purpose
 
@@ -38,6 +38,20 @@ npm start
 
 The application will be available at `http://localhost:3000`
 
+## Local preview
+
+To preview the production build on port 3173, run the following from the project root.
+
+```bash
+npm ci
+npm run build
+python3 -m http.server 3173 --bind 127.0.0.1 --directory build
+```
+
+Open [the local preview](http://127.0.0.1:3173). The button diagram works with a regular mouse. For hardware tests, open the page in a desktop browser with Web Serial support, select firmware 3.0 or 3.2, then connect the device. Use HTTPS when serving the app on a domain.
+
+The automatic tests send real mouse input. Keep the pointer inside the test area during the button test and benchmark. For the aim test, click the center crosshair once per target. The terminal keeps the latest 1,000 log entries and supports command history with the up and down arrow keys.
+
 ## 🧪 Testing
 
 Run the test suite with:
@@ -51,6 +65,8 @@ To create a production build:
 ```bash
 npm run build
 ```
+
+The live site uses the static files under `/var/www/makcu.dma.sale`. Its [Nginx configuration](deploy/makcu.dma.sale.conf) serves both direct HTTPS and Cloudflare requests. Certbot uses `/var/www/makcu-acme` for certificate renewal. The local preview on port 3173 runs independently.
 
 ## 🤝 Contributing
 
